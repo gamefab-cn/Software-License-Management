@@ -9,14 +9,20 @@ server/data/
 # .NET / C#
 **/bin/
 **/obj/
+!sdk/core-rust/src/bin/
+!sdk/core-rust/src/bin/**
 *.user
 *.suo
 TestResults/
+
+# Rust
+sdk/core-rust/target/
 
 # Node / React
 web/node_modules/
 web/dist/
 web/.vite/
+*.tsbuildinfo
 
 # Environment & Secrets
 .env

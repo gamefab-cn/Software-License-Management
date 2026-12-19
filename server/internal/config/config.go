@@ -8,6 +8,7 @@ import (
 
 // Config holds runtime configuration loaded from environment variables.
 type Config struct {
+	Host                   string
 	Port                   string
 	StorageDriver          string // "memory" or "postgres"
 	DataFile               string // Optional JSON snapshot path when using memory store
@@ -28,6 +29,7 @@ type Config struct {
 
 func Load() Config {
 	return Config{
+		Host:                   getEnv("HOST", ""),
 		Port:                   getEnv("PORT", "8080"),
 		StorageDriver:          getEnv("STORAGE_DRIVER", "memory"),
 		DataFile:               getEnv("DATA_FILE", ""),

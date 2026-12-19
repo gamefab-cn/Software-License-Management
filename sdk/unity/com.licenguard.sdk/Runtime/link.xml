@@ -1,0 +1,3 @@
+<linker>
+  <assembly fullname="LicenGuard.Unity" preserve="all" />
+</linker>

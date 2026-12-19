@@ -83,13 +83,13 @@ func main() {
 	router := handler.NewRouter(cfg, cacheLocker, authSvc, prodSvc, licSvc, clientSvc)
 
 	srv := &http.Server{
-		Addr:              ":" + cfg.Port,
+		Addr:              cfg.Host + ":" + cfg.Port,
 		Handler:           router,
 		ReadHeaderTimeout: 10 * time.Second,
 	}
 
 	go func() {
-		log.Printf("[server] LicenGuard listening on :%s", cfg.Port)
+		log.Printf("[server] LicenGuard listening on %s", srv.Addr)
 		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			log.Fatalf("listen error: %v", err)
 		}

@@ -18,6 +18,7 @@ func NewRouter(
 	clientSvc *service.ClientService,
 ) *gin.Engine {
 	r := gin.New()
+	_ = r.SetTrustedProxies([]string{"127.0.0.1", "::1"})
 	r.Use(gin.Recovery(), CORSMiddleware(), TraceMiddleware())
 
 	r.GET("/healthz", func(c *gin.Context) {

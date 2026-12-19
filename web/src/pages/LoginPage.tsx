@@ -39,7 +39,7 @@ export function LoginPage() {
           <Typography.Title level={3} style={{ margin: '8px 0 4px' }}>
             LicenGuard 管理后台
           </Typography.Title>
-          <Typography.Text type="secondary">默认账号：admin / Admin@123456</Typography.Text>
+          <Typography.Text type="secondary">企业级软件授权管理平台</Typography.Text>
         </div>
         <Form layout="vertical" onFinish={onFinish} initialValues={{ username: 'admin' }}>
           <Form.Item name="username" label="用户名" rules={[{ required: true }]}>
