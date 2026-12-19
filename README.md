@@ -2,7 +2,7 @@
 
 支持 **在线激活 / 心跳续期 + 断网宽限降级 + 纯内网离线证书导入** 混合模式的企业级软件授权管理与风控平台。基于 **Ed25519 非对称签名** 与 **RFC 8785 Canonical JSON**，客户端提供纯托管 **.NET 10 SDK** 与面向 **Unity（Windows + Android）** 的 **Rust 原生验签核心 + 零依赖 P/Invoke UPM 包**。
 
-- **最新版本**：[`v1.1.0`](https://github.com/gamefab-cn/Software-License-Management/releases/tag/v1.1.0)
+- **最新版本**：[`v1.1.1`](https://github.com/gamefab-cn/Software-License-Management/releases/tag/v1.1.1)
 - **架构设计文档**：[`docs/architecture-design.md`](docs/architecture-design.md)
 - **跨语言测试向量**：[`sdk/test-vectors/ed25519-v1.json`](sdk/test-vectors/ed25519-v1.json)
 
@@ -209,10 +209,10 @@ docker compose up -d --build
    - 打开 Unity **Package Manager** → `+` → **Add package from git URL...**
    - 输入：
      ```text
-     https://github.com/gamefab-cn/Software-License-Management.git?path=sdk/unity/com.licenguard.sdk#v1.1.0
+     https://github.com/gamefab-cn/Software-License-Management.git?path=sdk/unity/com.licenguard.sdk#v1.1.1
      ```
 2. **Release `.tgz` 离线安装包**
-   - 从 [Releases `v1.1.0`](https://github.com/gamefab-cn/Software-License-Management/releases/tag/v1.1.0) 下载 `com.licenguard.sdk-1.1.0.tgz`。
+   - 从 [Releases `v1.1.1`](https://github.com/gamefab-cn/Software-License-Management/releases/tag/v1.1.1) 下载 `com.licenguard.sdk-1.1.1.tgz`。
    - 打开 Unity **Package Manager** → `+` → **Add package from tarball...** 选择该文件。
 3. **本地磁盘引入（源码定制/自编译原生库）**
    - 打开 Unity **Package Manager** → `+` → **Add package from disk...** 选择 `sdk/unity/com.licenguard.sdk/package.json`。

@@ -10,10 +10,10 @@
    - 打开 Unity **Package Manager** → `+` → **Add package from git URL...**
    - 输入：
      ```text
-     https://github.com/gamefab-cn/Software-License-Management.git?path=sdk/unity/com.licenguard.sdk#v1.1.0
+     https://github.com/gamefab-cn/Software-License-Management.git?path=sdk/unity/com.licenguard.sdk#v1.1.1
      ```
 2. **Release `.tgz` 安装包**
-   - 从 [GitHub Release `v1.1.0`](https://github.com/gamefab-cn/Software-License-Management/releases/tag/v1.1.0) 下载 `com.licenguard.sdk-1.1.0.tgz`。
+   - 从 [GitHub Release `v1.1.1`](https://github.com/gamefab-cn/Software-License-Management/releases/tag/v1.1.1) 下载 `com.licenguard.sdk-1.1.1.tgz`。
    - 打开 Unity **Package Manager** → `+` → **Add package from tarball...** 选择该文件。
 3. **本地磁盘引入**
    - 打开 Unity **Package Manager** → `+` → **Add package from disk...** 选择 `sdk/unity/com.licenguard.sdk/package.json`。

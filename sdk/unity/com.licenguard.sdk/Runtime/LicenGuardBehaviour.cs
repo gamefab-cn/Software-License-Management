@@ -108,18 +108,21 @@ namespace LicenGuard.Unity
             {
                 return;
             }
+
+            // Only query native status when the interval elapses (avoid a P/Invoke + JSON round-trip every frame).
+            _heartbeatTimer += Time.unscaledDeltaTime;
+            if (_heartbeatTimer < HeartbeatIntervalSeconds)
+            {
+                return;
+            }
+            _heartbeatTimer = 0f;
+
             var status = Client.GetStatus();
             if (!status.IsValid || string.Equals(status.Mode, "OFFLINE", StringComparison.OrdinalIgnoreCase))
             {
                 return;
             }
-
-            _heartbeatTimer += Time.unscaledDeltaTime;
-            if (_heartbeatTimer >= HeartbeatIntervalSeconds)
-            {
-                _heartbeatTimer = 0f;
-                SendHeartbeatNow();
-            }
+            SendHeartbeatNow();
         }
 
         public async void SendHeartbeatNow()
