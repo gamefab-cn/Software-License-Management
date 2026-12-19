@@ -1,0 +1,57 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: licenguard
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres_change_me
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ../server/migrations/001_init.sql:/docker-entrypoint-initdb.d/001_init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d licenguard"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  server:
+    build:
+      context: ../server
+      dockerfile: Dockerfile
+    environment:
+      PORT: "8080"
+      STORAGE_DRIVER: "postgres"
+      DATABASE_URL: "postgres://postgres:postgres_change_me@postgres:5432/licenguard?sslmode=disable"
+      REDIS_ADDR: "redis:6379"
+      LICENGUARD_MASTER_KEY: "${LICENGUARD_MASTER_KEY:-change-this-32-byte-master-key-in-prod}"
+      JWT_SECRET: "${JWT_SECRET:-change-this-jwt-secret-in-prod}"
+      ADMIN_USERNAME: "${ADMIN_USERNAME:-admin}"
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:-Admin@123456}"
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ../web
+      dockerfile: Dockerfile
+    ports:
+      - "5173:80"
+    depends_on:
+      - server
+
+volumes:
+  pg_data:

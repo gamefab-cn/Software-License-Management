@@ -1,0 +1,86 @@
+{
+  "version": "1.0",
+  "product_code": "DATAV-PRO",
+  "kid": "key_datav_vector_01",
+  "public_key_raw_b64": "ebVWLo/mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ=",
+  "public_key_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAebVWLo/mVPlAeLES6KmLp5AfhTrmlb7X4OORC60ElmQ=\n-----END PUBLIC KEY-----\n",
+  "factor_inputs": {
+    "board_uuid": "MB-UUID-998877",
+    "cpu_sig": "X86_64-FAMILY6-MODEL154",
+    "disk_serial": "NVME-SN-112233",
+    "mac": "00:1A:2B:3C:4D:5E"
+  },
+  "expected_factor_hashes": {
+    "board_uuid": "sha256:c5b69adee28d4636e79e50c1472f63e95be73fdb4ee0d4424c6cff3d6d2d7546",
+    "cpu_sig": "sha256:0fe0a4d57cf9b0d3731ba6b4dae0470daba20f2e5abf66a7623a2932a35576eb",
+    "disk_serial": "sha256:64d2d430a572a343e1d0cb2e77311c99a7d558f7022b4ce83ec1cabcea2804ce",
+    "mac": "sha256:7369def921eb5a73be86ec196f8a7e6ad71cca5921982f8254bf6c3663288d34"
+  },
+  "payload": {
+    "schema_version": "1.0",
+    "lic_id": "lic_vector_001",
+    "revision": 1,
+    "kid": "key_datav_vector_01",
+    "alg": "Ed25519",
+    "iss": "licenguard.local",
+    "iat": 1797600000,
+    "nbf": 1797600000,
+    "exp": 1893456000,
+    "maintenance_until": 1861920000,
+    "grace_period_sec": 604800,
+    "mode": "HYBRID",
+    "customer": {
+      "id": "cust_001",
+      "name": "Acme Corp"
+    },
+    "product": {
+      "code": "DATAV-PRO",
+      "edition": "ENTERPRISE"
+    },
+    "binding": {
+      "type": "NODE_LOCKED",
+      "max_activations": 5,
+      "activation_id": "act_vector_001",
+      "fp_algorithm": "V2_WEIGHTED",
+      "fp_threshold": 70,
+      "fp_factors": {
+        "board_uuid": "sha256:c5b69adee28d4636e79e50c1472f63e95be73fdb4ee0d4424c6cff3d6d2d7546",
+        "disk_serial": "sha256:64d2d430a572a343e1d0cb2e77311c99a7d558f7022b4ce83ec1cabcea2804ce",
+        "cpu_sig": "sha256:0fe0a4d57cf9b0d3731ba6b4dae0470daba20f2e5abf66a7623a2932a35576eb",
+        "mac_set": [
+          "sha256:7369def921eb5a73be86ec196f8a7e6ad71cca5921982f8254bf6c3663288d34"
+        ]
+      },
+      "env": "PHYSICAL"
+    },
+    "features": {
+      "ai_copilot": true,
+      "audit_export": false
+    },
+    "quotas": {
+      "max_devices": 5000,
+      "max_users": 200
+    },
+    "revocation_seq": 12,
+    "nonce": "a1b2c3d4e5f60718293a4b5c6d7e8f90"
+  },
+  "expected_canonical_json": "{\"alg\":\"Ed25519\",\"binding\":{\"activation_id\":\"act_vector_001\",\"env\":\"PHYSICAL\",\"fp_algorithm\":\"V2_WEIGHTED\",\"fp_factors\":{\"board_uuid\":\"sha256:c5b69adee28d4636e79e50c1472f63e95be73fdb4ee0d4424c6cff3d6d2d7546\",\"cpu_sig\":\"sha256:0fe0a4d57cf9b0d3731ba6b4dae0470daba20f2e5abf66a7623a2932a35576eb\",\"disk_serial\":\"sha256:64d2d430a572a343e1d0cb2e77311c99a7d558f7022b4ce83ec1cabcea2804ce\",\"mac_set\":[\"sha256:7369def921eb5a73be86ec196f8a7e6ad71cca5921982f8254bf6c3663288d34\"]},\"fp_threshold\":70,\"max_activations\":5,\"type\":\"NODE_LOCKED\"},\"customer\":{\"id\":\"cust_001\",\"name\":\"Acme Corp\"},\"exp\":1893456000,\"features\":{\"ai_copilot\":true,\"audit_export\":false},\"grace_period_sec\":604800,\"iat\":1797600000,\"iss\":\"licenguard.local\",\"kid\":\"key_datav_vector_01\",\"lic_id\":\"lic_vector_001\",\"maintenance_until\":1861920000,\"mode\":\"HYBRID\",\"nbf\":1797600000,\"nonce\":\"a1b2c3d4e5f60718293a4b5c6d7e8f90\",\"product\":{\"code\":\"DATAV-PRO\",\"edition\":\"ENTERPRISE\"},\"quotas\":{\"max_devices\":5000,\"max_users\":200},\"revision\":1,\"revocation_seq\":12,\"schema_version\":\"1.0\"}",
+  "valid_token": "LG1.eyJhbGciOiJFZDI1NTE5IiwiYmluZGluZyI6eyJhY3RpdmF0aW9uX2lkIjoiYWN0X3ZlY3Rvcl8wMDEiLCJlbnYiOiJQSFlTSUNBTCIsImZwX2FsZ29yaXRobSI6IlYyX1dFSUdIVEVEIiwiZnBfZmFjdG9ycyI6eyJib2FyZF91dWlkIjoic2hhMjU2OmM1YjY5YWRlZTI4ZDQ2MzZlNzllNTBjMTQ3MmY2M2U5NWJlNzNmZGI0ZWUwZDQ0MjRjNmNmZjNkNmQyZDc1NDYiLCJjcHVfc2lnIjoic2hhMjU2OjBmZTBhNGQ1N2NmOWIwZDM3MzFiYTZiNGRhZTA0NzBkYWJhMjBmMmU1YWJmNjZhNzYyM2EyOTMyYTM1NTc2ZWIiLCJkaXNrX3NlcmlhbCI6InNoYTI1Njo2NGQyZDQzMGE1NzJhMzQzZTFkMGNiMmU3NzMxMWM5OWE3ZDU1OGY3MDIyYjRjZTgzZWMxY2FiY2VhMjgwNGNlIiwibWFjX3NldCI6WyJzaGEyNTY6NzM2OWRlZjkyMWViNWE3M2JlODZlYzE5NmY4YTdlNmFkNzFjY2E1OTIxOTgyZjgyNTRiZjZjMzY2MzI4OGQzNCJdfSwiZnBfdGhyZXNob2xkIjo3MCwibWF4X2FjdGl2YXRpb25zIjo1LCJ0eXBlIjoiTk9ERV9MT0NLRUQifSwiY3VzdG9tZXIiOnsiaWQiOiJjdXN0XzAwMSIsIm5hbWUiOiJBY21lIENvcnAifSwiZXhwIjoxODkzNDU2MDAwLCJmZWF0dXJlcyI6eyJhaV9jb3BpbG90Ijp0cnVlLCJhdWRpdF9leHBvcnQiOmZhbHNlfSwiZ3JhY2VfcGVyaW9kX3NlYyI6NjA0ODAwLCJpYXQiOjE3OTc2MDAwMDAsImlzcyI6ImxpY2VuZ3VhcmQubG9jYWwiLCJraWQiOiJrZXlfZGF0YXZfdmVjdG9yXzAxIiwibGljX2lkIjoibGljX3ZlY3Rvcl8wMDEiLCJtYWludGVuYW5jZV91bnRpbCI6MTg2MTkyMDAwMCwibW9kZSI6IkhZQlJJRCIsIm5iZiI6MTc5NzYwMDAwMCwibm9uY2UiOiJhMWIyYzNkNGU1ZjYwNzE4MjkzYTRiNWM2ZDdlOGY5MCIsInByb2R1Y3QiOnsiY29kZSI6IkRBVEFWLVBSTyIsImVkaXRpb24iOiJFTlRFUlBSSVNFIn0sInF1b3RhcyI6eyJtYXhfZGV2aWNlcyI6NTAwMCwibWF4X3VzZXJzIjoyMDB9LCJyZXZpc2lvbiI6MSwicmV2b2NhdGlvbl9zZXEiOjEyLCJzY2hlbWFfdmVyc2lvbiI6IjEuMCJ9.sm9Duaku9VaxkLJnhSqqYNC7RMIuMo8wFiTH-aKYEaO09Yuoa2d8b6hHcaGQ-abwbqAyNw4-CFRowe39zAYvCg",
+  "valid_pem_token": "-----BEGIN LICENGUARD LICENSE-----\nLG1.eyJhbGciOiJFZDI1NTE5IiwiYmluZGluZyI6eyJhY3RpdmF0aW9uX2lkIjoiYWN0X3ZlY3Rv\ncl8wMDEiLCJlbnYiOiJQSFlTSUNBTCIsImZwX2FsZ29yaXRobSI6IlYyX1dFSUdIVEVEIiwiZnBf\nZmFjdG9ycyI6eyJib2FyZF91dWlkIjoic2hhMjU2OmM1YjY5YWRlZTI4ZDQ2MzZlNzllNTBjMTQ3\nMmY2M2U5NWJlNzNmZGI0ZWUwZDQ0MjRjNmNmZjNkNmQyZDc1NDYiLCJjcHVfc2lnIjoic2hhMjU2\nOjBmZTBhNGQ1N2NmOWIwZDM3MzFiYTZiNGRhZTA0NzBkYWJhMjBmMmU1YWJmNjZhNzYyM2EyOTMy\nYTM1NTc2ZWIiLCJkaXNrX3NlcmlhbCI6InNoYTI1Njo2NGQyZDQzMGE1NzJhMzQzZTFkMGNiMmU3\nNzMxMWM5OWE3ZDU1OGY3MDIyYjRjZTgzZWMxY2FiY2VhMjgwNGNlIiwibWFjX3NldCI6WyJzaGEy\nNTY6NzM2OWRlZjkyMWViNWE3M2JlODZlYzE5NmY4YTdlNmFkNzFjY2E1OTIxOTgyZjgyNTRiZjZj\nMzY2MzI4OGQzNCJdfSwiZnBfdGhyZXNob2xkIjo3MCwibWF4X2FjdGl2YXRpb25zIjo1LCJ0eXBl\nIjoiTk9ERV9MT0NLRUQifSwiY3VzdG9tZXIiOnsiaWQiOiJjdXN0XzAwMSIsIm5hbWUiOiJBY21l\nIENvcnAifSwiZXhwIjoxODkzNDU2MDAwLCJmZWF0dXJlcyI6eyJhaV9jb3BpbG90Ijp0cnVlLCJh\ndWRpdF9leHBvcnQiOmZhbHNlfSwiZ3JhY2VfcGVyaW9kX3NlYyI6NjA0ODAwLCJpYXQiOjE3OTc2\nMDAwMDAsImlzcyI6ImxpY2VuZ3VhcmQubG9jYWwiLCJraWQiOiJrZXlfZGF0YXZfdmVjdG9yXzAx\nIiwibGljX2lkIjoibGljX3ZlY3Rvcl8wMDEiLCJtYWludGVuYW5jZV91bnRpbCI6MTg2MTkyMDAw\nMCwibW9kZSI6IkhZQlJJRCIsIm5iZiI6MTc5NzYwMDAwMCwibm9uY2UiOiJhMWIyYzNkNGU1ZjYw\nNzE4MjkzYTRiNWM2ZDdlOGY5MCIsInByb2R1Y3QiOnsiY29kZSI6IkRBVEFWLVBSTyIsImVkaXRp\nb24iOiJFTlRFUlBSSVNFIn0sInF1b3RhcyI6eyJtYXhfZGV2aWNlcyI6NTAwMCwibWF4X3VzZXJz\nIjoyMDB9LCJyZXZpc2lvbiI6MSwicmV2b2NhdGlvbl9zZXEiOjEyLCJzY2hlbWFfdmVyc2lvbiI6\nIjEuMCJ9.sm9Duaku9VaxkLJnhSqqYNC7RMIuMo8wFiTH-aKYEaO09Yuoa2d8b6hHcaGQ-abwbqA\nyNw4-CFRowe39zAYvCg\n-----END LICENGUARD LICENSE-----",
+  "tampered_token": "LG1.eyJhbGciOiJFZDI1NTE5IiwiYmluZGluZyI6eyJhY3RpdmF0aW9uX2lkIjoiYWN0X3ZlY3Rvcl8wMDEiLCJlbnYiOiJQSFlTSUNBTCIsImZwX2FsZ29yaXRobSI6IlYyX1dFSUdIVEVEIiwiZnBfZmFjdG9ycyI6eyJib2FyZF91dWlkIjoic2hhMjU2OmM1YjY5YWRlZTI4ZDQ2MzZlNzllNTBjMTQ3MmY2M2U5NWJlNzNmZGI0ZWUwZDQ0MjRjNmNmZjNkNmQyZDc1NDYiLCJjcHVfc2lnIjoic2hhMjU2OjBmZTBhNGQ1N2NmOWIwZDM3MzFiYTZiNGRhZTA0NzBkYWJhMjBmMmU1YWJmNjZhNzYyM2EyOTMyYTM1NTc2ZWIiLCJkaXNrX3NlcmlhbCI6InNoYTI1Njo2NGQyZDQzMGE1NzJhMzQzZTFkMGNiMmU3NzMxMWM5OWE3ZDU1OGY3MDIyYjRjZTgzZWMxY2FiY2VhMjgwNGNlIiwibWFjX3NldCI6WyJzaGEyNTY6NzM2OWRlZjkyMWViNWE3M2JlODZlYzE5NmY4YTdlNmFkNzFjY2E1OTIxOTgyZjgyNTRiZjZjMzY2MzI4OGQzNCJdfSwiZnBfdGhyZXNob2xkIjo3MCwibWF4X2FjdGl2YXRpb25zIjo1LCJ0eXBlIjoiTk9ERV9MT0NLRUQifSwiY3VzdG9tZXIiOnsiaWQiOiJjdXN0XzAwMSIsIm5hbWUiOiJBY21lIENvcnAifSwiZXhwIjoxODkzNDU2MDAwLCJmZWF0dXJlcyI6eyJhaV9jb3BpbG90Ijp0cnVlLCJhdWRpdF9leHBvcnQiOmZhbHNlfSwiZ3JhY2VfcGVyaW9kX3NlYyI6NjA0ODAwLCJpYXQiOjE3OTc2MDAwMDAsImlzcyI6ImxpY2VuZ3VhcmQubG9jYWwiLCJraWQiOiJrZXlfZGF0YXZfdmVjdG9yXzAxIiwibGljX2lkIjoibGljX3ZlY3Rvcl8wMDEiLCJtYWludGVuYW5jZV91bnRpbCI6MTg2MTkyMDAwMCwibW9kZSI6IkhZQlJJRCIsIm5iZiI6MTc5NzYwMDAwMCwibm9uY2UiOiJhMWIyYzNkNGU1ZjYwNzE4MjkzYTRiNWM2ZDdlOGY5MCIsInByb2R1Y3QiOnsiY29kZSI6IkRBVEFWLVBSTyIsImVkaXRpb24iOiJFTlRFUlBSSVNFIn0sInF1b3RhcyI6eyJtYXhfZGV2aWNlcyI6NTAwMCwibWF4X3VzZXJzIjoyMDB9LCJyZXZpc2lvbiI6MSwicmV2b2NhdGlvbl9zZXEiOjEyLCJzY2hlbWFfdmVyc2lvbiI6IjEuMCJ9.sm9Duaku9VaxkLJnhSqqYNC7RMIuMo8wFiTH-aKYEaO09Yuoa2d8b6hHcaGQ-abwbqAyNw4-CFRowe39zAYvAA",
+  "sample_envelope_data": {
+    "lic_id": "lic_vector_001",
+    "max_seats": 5,
+    "status": "ACTIVE"
+  },
+  "valid_envelope": {
+    "envelope_version": "LG-ENV-1",
+    "code": "OK",
+    "server_time": 1797600120,
+    "nonce": "nonce_xyz_123",
+    "payload_b64": "eyJsaWNfaWQiOiJsaWNfdmVjdG9yXzAwMSIsIm1heF9zZWF0cyI6NSwic3RhdHVzIjoiQUNUSVZFIn0",
+    "envelope_alg": "Ed25519",
+    "envelope_kid": "key_datav_vector_01",
+    "envelope_sig": "_lnhWOdnhJ7PpAwGICpvjXtRaVyaabkhZtjIAFnojm2BDS68O-XXqj8rbk4b1xPg7AbirwzUh8wCFHB8qdKFDA"
+  }
+}
