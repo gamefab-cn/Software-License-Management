@@ -309,6 +309,48 @@ func (s *LicenseService) ListLicenses(ctx context.Context, status, productID str
 	return s.store.ListLicenses(ctx, status, productID)
 }
 
+func (s *LicenseService) ResetLicenseKey(ctx context.Context, actorID, ip, traceID, licID string) (*CreateLicenseResult, error) {
+	lic, err := s.store.GetLicenseByID(ctx, licID)
+	if err != nil {
+		return nil, err
+	}
+	if lic.Status == domain.LicStatusRevoked {
+		return nil, domain.NewAppError(409, domain.ErrCodeLicRevoked, "cannot reset key for a revoked license")
+	}
+	prod, err := s.store.GetProductByID(ctx, lic.ProductID)
+	if err != nil {
+		return nil, err
+	}
+
+	plainKey := generateFormattedLicenseKey(prod.Code)
+	keyHash := HashLicenseKey(plainKey)
+	prefix := plainKey
+	if len(prefix) > 14 {
+		prefix = prefix[:14] + "****"
+	}
+
+	oldPrefix := lic.LicenseKeyPrefix
+	lic.LicenseKeyHash = keyHash
+	lic.LicenseKeyPrefix = prefix
+	lic.UpdatedAt = time.Now().UTC()
+
+	if err := s.store.UpdateLicense(ctx, *lic); err != nil {
+		return nil, err
+	}
+	_ = s.store.AppendAuditLog(ctx, domain.AuditLog{
+		ActorType:    "ADMIN_USER",
+		ActorID:      actorID,
+		Action:       "LICENSE_KEY_RESET",
+		ResourceType: "LICENSE",
+		ResourceID:   lic.ID,
+		ClientIP:     ip,
+		TraceID:      traceID,
+		BeforeState:  map[string]any{"license_key_prefix": oldPrefix},
+		AfterState:   map[string]any{"license_key_prefix": prefix},
+	})
+	return &CreateLicenseResult{License: *lic, PlainLicenseKey: plainKey}, nil
+}
+
 func (s *LicenseService) GetLicenseDetail(ctx context.Context, id string) (*domain.License, error) {
 	return s.store.GetLicenseByID(ctx, id)
 }

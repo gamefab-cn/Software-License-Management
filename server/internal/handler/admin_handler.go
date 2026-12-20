@@ -50,6 +50,7 @@ func (h *AdminHandler) RegisterProtected(rg *gin.RouterGroup) {
 	rg.POST("/licenses/:id/suspend", h.SuspendLicense)
 	rg.POST("/licenses/:id/resume", h.ResumeLicense)
 	rg.POST("/licenses/:id/revoke", h.RevokeLicense)
+	rg.POST("/licenses/:id/reset-key", h.ResetLicenseKey)
 	rg.POST("/licenses/offline-issue", h.OfflineIssue)
 	rg.POST("/licenses/:id/rehost-verify", h.VerifyRehostReceipt)
 	rg.GET("/licenses/:id/activations", h.ListActivations)
@@ -235,6 +236,15 @@ func (h *AdminHandler) GetLicense(c *gin.Context) {
 		return
 	}
 	c.JSON(http.StatusOK, lic)
+}
+
+func (h *AdminHandler) ResetLicenseKey(c *gin.Context) {
+	res, err := h.license.ResetLicenseKey(c.Request.Context(), c.GetString(ctxUserID), c.ClientIP(), c.GetString(ctxTraceID), c.Param("id"))
+	if err != nil {
+		respondError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, res)
 }
 
 func (h *AdminHandler) RenewLicense(c *gin.Context) {

@@ -400,11 +400,11 @@ func (s *PostgresStore) UpdateLicense(ctx context.Context, lic domain.License) e
 		`UPDATE licenses SET status = $1, expires_at = $2, maintenance_until = $3, grace_period_sec = $4,
 		 max_activations = $5, current_activations = $6, rehost_limit = $7, rehost_count = $8,
 		 features_json = $9::jsonb, quotas_json = $10::jsonb, binding_config_json = $11::jsonb,
-		 revision = $12, version = version + 1, remark = $13, updated_at = NOW()
-		 WHERE id = $14::uuid AND version = $15`,
+		 revision = $12, version = version + 1, remark = $13, license_key_hash = $14, license_key_prefix = $15, updated_at = NOW()
+		 WHERE id = $16::uuid AND version = $17`,
 		lic.Status, lic.ExpiresAt, lic.MaintenanceUntil, lic.GracePeriodSec,
 		lic.MaxActivations, lic.CurrentActivations, lic.RehostLimit, lic.RehostCount,
-		string(fb), string(qb), string(bb), lic.Revision, lic.Remark, lic.ID, lic.Version)
+		string(fb), string(qb), string(bb), lic.Revision, lic.Remark, lic.LicenseKeyHash, lic.LicenseKeyPrefix, lic.ID, lic.Version)
 	if err != nil {
 		return err
 	}

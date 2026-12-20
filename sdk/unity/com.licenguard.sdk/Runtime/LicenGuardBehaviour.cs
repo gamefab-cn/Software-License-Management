@@ -1,6 +1,7 @@
 #if UNITY_2020_1_OR_NEWER
 using System;
 using System.Collections.Generic;
+using LicenGuard.Unity.UI;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -38,11 +39,17 @@ namespace LicenGuard.Unity
         [Tooltip("Development only: production native builds compiled with --features embedded-keys-only ignore this keyring.")]
         public List<KeyringEntry> DevPublicKeyring = new List<KeyringEntry>();
 
+        [Header("Activation Panel")]
+        public bool AutoShowActivationPanel = true;
+        public LicenGuardActivationPanel ActivationPanelPrefab;
+
         [Header("Events")]
         public LicenseStatusEvent OnLicenseUpdated = new LicenseStatusEvent();
         public LicenseErrorEvent OnLicenseError = new LicenseErrorEvent();
 
         public LicenGuardNativeClient Client { get; private set; }
+        public string LastInitErrorCode { get; private set; }
+        public string LastInitErrorMessage { get; private set; }
 
         private float _heartbeatTimer;
         private bool _heartbeatInFlight;
@@ -83,10 +90,14 @@ namespace LicenGuard.Unity
             }
             catch (LicenseException ex)
             {
+                LastInitErrorCode = ex.Code;
+                LastInitErrorMessage = ex.Message;
                 OnLicenseError?.Invoke(ex.Code, ex.Message);
             }
             catch (Exception ex)
             {
+                LastInitErrorCode = NativeErrorCodes.InternalError;
+                LastInitErrorMessage = ex.Message;
                 OnLicenseError?.Invoke(NativeErrorCodes.InternalError, ex.Message);
             }
         }
@@ -100,6 +111,27 @@ namespace LicenGuard.Unity
                     OnLicenseUpdated?.Invoke(status);
                 }
             }
+
+            if (AutoShowActivationPanel)
+            {
+                EnsureActivationPanel();
+            }
+        }
+
+        private void EnsureActivationPanel()
+        {
+            if (LicenGuardActivationPanel.Instance != null)
+            {
+                LicenGuardActivationPanel.Instance.BindBehaviour(this);
+                return;
+            }
+            if (ActivationPanelPrefab != null)
+            {
+                var panel = Instantiate(ActivationPanelPrefab);
+                panel.BindBehaviour(this);
+                return;
+            }
+            LicenGuardActivationPanel.ShowOrCreate(this, openImmediately: false);
         }
 
         private void Update()
@@ -139,10 +171,14 @@ namespace LicenGuard.Unity
             }
             catch (LicenseException ex)
             {
+                LastInitErrorCode = ex.Code;
+                LastInitErrorMessage = ex.Message;
                 OnLicenseError?.Invoke(ex.Code, ex.Message);
             }
             catch (Exception ex)
             {
+                LastInitErrorCode = NativeErrorCodes.InternalError;
+                LastInitErrorMessage = ex.Message;
                 OnLicenseError?.Invoke(NativeErrorCodes.InternalError, ex.Message);
             }
             finally

@@ -1,7 +1,9 @@
 {
   "name": "LicenGuard.Unity",
   "rootNamespace": "LicenGuard.Unity",
-  "references": [],
+  "references": [
+    "UnityEngine.UI"
+  ],
   "includePlatforms": [],
   "excludePlatforms": [],
   "allowUnsafeCode": false,

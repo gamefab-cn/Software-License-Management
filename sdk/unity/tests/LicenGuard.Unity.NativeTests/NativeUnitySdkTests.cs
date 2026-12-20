@@ -8,6 +8,7 @@ using System.Text;
 using System.Text.Json;
 using LicenGuard.Unity;
 using LicenGuard.Unity.Json;
+using LicenGuard.Unity.UI;
 using Xunit;
 
 namespace LicenGuard.Unity.NativeTests;
@@ -541,5 +542,46 @@ public sealed class NativeUnitySdkTests : IDisposable
                 proc.WaitForExit(3000);
             }
         }
+    }
+
+    [Fact]
+    public void QrCodeEncoder_EncodesMachineRequestPayloadWithFinderPatterns()
+    {
+        string json = "{\"product_code\":\"APP-UNITY\",\"machine_id\":\"M1234567890\",\"nonce\":\"n-123\"}";
+        bool[,] matrix = QrCodeEncoder.Encode(json);
+
+        int size = matrix.GetLength(0);
+        Assert.Equal(size, matrix.GetLength(1));
+        Assert.True(size >= 21);
+        Assert.Equal(0, (size - 17) % 4);
+
+        // Top-left 7x7 finder pattern outer border & center must be dark
+        Assert.True(matrix[0, 0]);
+        Assert.True(matrix[0, 6]);
+        Assert.True(matrix[6, 0]);
+        Assert.True(matrix[3, 3]);
+        Assert.False(matrix[1, 1]);
+    }
+
+    [Fact]
+    public void QrCodeEncoder_HandlesLargerPayloadsAcrossVersions()
+    {
+        string payload = new string('A', 400);
+        bool[,] matrix = QrCodeEncoder.Encode(payload);
+        Assert.True(matrix.GetLength(0) >= 45);
+    }
+
+    [Fact]
+    public void ActivationErrorFormatter_MapsKnownErrorCodesToChinese()
+    {
+        string seatMsg = ActivationErrorFormatter.Format(NativeErrorCodes.SeatLimitExceeded);
+        Assert.Contains(NativeErrorCodes.SeatLimitExceeded, seatMsg);
+        Assert.Contains("上限", seatMsg);
+
+        string expiredMsg = ActivationErrorFormatter.Format(NativeErrorCodes.LicExpired);
+        Assert.Contains("到期", expiredMsg);
+
+        string fallbackMsg = ActivationErrorFormatter.Format("CUSTOM_ERR", "自定义错误");
+        Assert.Equal("CUSTOM_ERR: 自定义错误", fallbackMsg);
     }
 }

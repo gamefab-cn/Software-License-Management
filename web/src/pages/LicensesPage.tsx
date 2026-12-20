@@ -1,4 +1,13 @@
-import { PlusOutlined, SafetyCertificateOutlined, StopOutlined } from '@ant-design/icons';
+import {
+  CameraOutlined,
+  CopyOutlined,
+  DownloadOutlined,
+  KeyOutlined,
+  PlusOutlined,
+  QrcodeOutlined,
+  SafetyCertificateOutlined,
+  StopOutlined,
+} from '@ant-design/icons';
 import {
   Alert,
   Button,
@@ -17,12 +26,39 @@ import {
   Tabs,
   Tag,
   Typography,
+  Upload,
   message,
 } from 'antd';
 import dayjs from 'dayjs';
-import { useEffect, useState } from 'react';
+import jsQR from 'jsqr';
+import { useEffect, useRef, useState } from 'react';
 import { adminApi } from '../api/client';
 import type { Customer, License, LicenseActivation, LicenseArtifact, Product } from '../types/models';
+
+const PEM_BEGIN = '-----BEGIN LICENGUARD LICENSE-----';
+const PEM_END = '-----END LICENGUARD LICENSE-----';
+
+function wrapTokenToPem(token: string): string {
+  const trimmed = (token || '').trim();
+  if (!trimmed) return '';
+  if (trimmed.includes(PEM_BEGIN)) return trimmed;
+  const lines: string[] = [PEM_BEGIN];
+  for (let i = 0; i < trimmed.length; i += 76) {
+    lines.push(trimmed.slice(i, i + 76));
+  }
+  lines.push(PEM_END);
+  return lines.join('\n');
+}
+
+function triggerDownloadText(filename: string, content: string) {
+  const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
 
 const statusColors: Record<string, string> = {
   ISSUED: 'blue',
@@ -44,6 +80,11 @@ export function LicensesPage() {
   const [reqJson, setReqJson] = useState('');
   const [issuedPem, setIssuedPem] = useState('');
   const [receiptJson, setReceiptJson] = useState('');
+  const [drawerPlainKey, setDrawerPlainKey] = useState<string | null>(null);
+  const [cameraOpen, setCameraOpen] = useState(false);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const scanTimerRef = useRef<number | null>(null);
   const [form] = Form.useForm();
 
   const reload = async () => {
@@ -61,9 +102,90 @@ export function LicensesPage() {
     reload();
   }, []);
 
-  const openDetail = async (lic: License) => {
+  const stopCameraScan = () => {
+    if (scanTimerRef.current !== null) {
+      window.clearInterval(scanTimerRef.current);
+      scanTimerRef.current = null;
+    }
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((t) => t.stop());
+      streamRef.current = null;
+    }
+    setCameraOpen(false);
+  };
+
+  useEffect(() => {
+    return () => stopCameraScan();
+  }, []);
+
+  const startCameraScan = async () => {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      message.error('当前浏览器不支持摄像头扫码，请使用「上传二维码图片」');
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+      streamRef.current = stream;
+      setCameraOpen(true);
+      window.setTimeout(() => {
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+          videoRef.current.play().catch(() => undefined);
+        }
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        scanTimerRef.current = window.setInterval(() => {
+          const video = videoRef.current;
+          if (!video || !ctx || video.readyState !== video.HAVE_ENOUGH_DATA) return;
+          canvas.width = video.videoWidth;
+          canvas.height = video.videoHeight;
+          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+          const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          const decoded = jsQR(imgData.data, imgData.width, imgData.height);
+          if (decoded?.data) {
+            setReqJson(decoded.data);
+            message.success('二维码扫码解析成功');
+            stopCameraScan();
+          }
+        }, 250);
+      }, 150);
+    } catch {
+      message.error('无法打开摄像头，请检查权限或改用「上传二维码图片」');
+    }
+  };
+
+  const handleQrImageUpload = (file: File) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = img.width;
+        canvas.height = img.height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        ctx.drawImage(img, 0, 0);
+        const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const decoded = jsQR(imgData.data, imgData.width, imgData.height);
+        if (decoded?.data) {
+          setReqJson(decoded.data);
+          message.success('已从二维码图片解析机器请求 JSON');
+        } else {
+          message.error('未在图片中识别到有效二维码');
+        }
+      };
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+    return false;
+  };
+
+  const openDetail = async (lic: License, preserveOutputs = false) => {
     setDetailLic(lic);
-    setIssuedPem('');
+    if (!preserveOutputs) {
+      setIssuedPem('');
+      setDrawerPlainKey(null);
+    }
     const [acts, arts] = await Promise.all([adminApi.listActivations(lic.id), adminApi.listArtifacts(lic.id)]);
     setActivations(acts);
     setArtifacts(arts);
@@ -115,7 +237,17 @@ export function LicensesPage() {
     const res = await adminApi.offlineIssue(detailLic.id, reqJson);
     setIssuedPem(res.license_pem);
     message.success('离线证书 .lic 签发成功');
-    openDetail(detailLic);
+    await openDetail(detailLic, true);
+    reload();
+  };
+
+  const handleResetKey = async () => {
+    if (!detailLic) return;
+    const res = await adminApi.resetLicenseKey(detailLic.id);
+    setDetailLic(res.license);
+    setDrawerPlainKey(res.plain_license_key);
+    setIssuedPlainKey(res.plain_license_key);
+    message.success('激活码已重置，请立即复制保存新密钥');
     reload();
   };
 
@@ -131,13 +263,7 @@ export function LicensesPage() {
 
   const downloadLic = () => {
     if (!issuedPem || !detailLic) return;
-    const blob = new Blob([issuedPem], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${detailLic.lic_no}.lic`;
-    a.click();
-    URL.revokeObjectURL(url);
+    triggerDownloadText(`${detailLic.lic_no}.lic`, issuedPem);
   };
 
   return (
@@ -260,8 +386,22 @@ export function LicensesPage() {
         width={840}
         title={detailLic ? `授权详情：${detailLic.lic_no}` : ''}
         open={!!detailLic}
-        onClose={() => setDetailLic(null)}
+        onClose={() => {
+          stopCameraScan();
+          setDetailLic(null);
+        }}
       >
+        {drawerPlainKey && (
+          <Alert
+            type="success"
+            showIcon
+            closable
+            style={{ marginBottom: 16 }}
+            onClose={() => setDrawerPlainKey(null)}
+            message="新激活码已生成（仅展示一次，旧激活码已立即失效）"
+            description={<Typography.Text copyable strong code>{drawerPlainKey}</Typography.Text>}
+          />
+        )}
         {detailLic && (
           <Tabs
             items={[
@@ -319,6 +459,15 @@ export function LicensesPage() {
                       )}
                       {detailLic.status !== 'REVOKED' && (
                         <Popconfirm
+                          title="确认重置激活码？"
+                          description="将生成全新的明文激活码，旧激活码将立即失效，已绑定设备的席位不受影响。"
+                          onConfirm={handleResetKey}
+                        >
+                          <Button icon={<KeyOutlined />}>重置激活码</Button>
+                        </Popconfirm>
+                      )}
+                      {detailLic.status !== 'REVOKED' && (
+                        <Popconfirm
                           title="确认永久吊销该授权？吊销后不可恢复。"
                           onConfirm={async () => {
                             const u = await adminApi.revokeLicense(detailLic.id, '管理员吊销');
@@ -339,8 +488,27 @@ export function LicensesPage() {
                 label: '离线签发 (.lic) & 换机核销',
                 children: (
                   <Space direction="vertical" style={{ width: '100%' }} size="middle">
-                    <Typography.Text strong>1. 粘贴客户内网导出的 machine.req JSON 签发离线证书：</Typography.Text>
-                    <Input.TextArea rows={6} value={reqJson} onChange={(e) => setReqJson(e.target.value)} placeholder='粘贴 Client SDK ExportMachineRequestJson() 输出内容' />
+                    <Typography.Text strong>1. 粘贴客户内网导出的 machine.req JSON 或扫码解析签发离线证书：</Typography.Text>
+                    <Space wrap>
+                      <Upload accept="image/*" showUploadList={false} beforeUpload={handleQrImageUpload}>
+                        <Button icon={<QrcodeOutlined />}>上传二维码图片解析</Button>
+                      </Upload>
+                      {!cameraOpen ? (
+                        <Button icon={<CameraOutlined />} onClick={startCameraScan}>
+                          摄像头扫码解析
+                        </Button>
+                      ) : (
+                        <Button danger onClick={stopCameraScan}>
+                          停止扫码
+                        </Button>
+                      )}
+                    </Space>
+                    {cameraOpen && (
+                      <div style={{ border: '1px solid #d9d9d9', borderRadius: 8, overflow: 'hidden', maxWidth: 360 }}>
+                        <video ref={videoRef} style={{ width: '100%', display: 'block' }} muted playsInline />
+                      </div>
+                    )}
+                    <Input.TextArea rows={6} value={reqJson} onChange={(e) => setReqJson(e.target.value)} placeholder='粘贴 Client SDK ExportMachineRequestJson() 输出内容，或点击上方扫码解析' />
                     <Button type="primary" icon={<SafetyCertificateOutlined />} onClick={handleOfflineIssue}>
                       签名生成 .lic 离线证书
                     </Button>
@@ -406,6 +574,36 @@ export function LicensesPage() {
                       { title: 'KID', dataIndex: 'kid' },
                       { title: 'SHA-256', dataIndex: 'payload_sha256', ellipsis: true },
                       { title: '签发时间', dataIndex: 'created_at', render: (v) => dayjs(v).format('YYYY-MM-DD HH:mm') },
+                      {
+                        title: '操作',
+                        render: (_, art) =>
+                          art.signed_token ? (
+                            <Space size="small">
+                              <Button
+                                size="small"
+                                icon={<CopyOutlined />}
+                                onClick={async () => {
+                                  await navigator.clipboard.writeText(wrapTokenToPem(art.signed_token));
+                                  message.success('已复制 .lic PEM 内容');
+                                }}
+                              >
+                                复制 PEM
+                              </Button>
+                              <Button
+                                size="small"
+                                type="primary"
+                                ghost
+                                icon={<DownloadOutlined />}
+                                onClick={() => {
+                                  const licNo = detailLic?.lic_no ?? 'license';
+                                  triggerDownloadText(`${licNo}-rev${art.revision}.lic`, wrapTokenToPem(art.signed_token));
+                                }}
+                              >
+                                下载 .lic
+                              </Button>
+                            </Space>
+                          ) : null,
+                      },
                     ]}
                   />
                 ),

@@ -92,6 +92,8 @@ export const adminApi = {
   resumeLicense: async (id: string) => (await api.post<License>(`/licenses/${id}/resume`, {})).data,
   revokeLicense: async (id: string, reason: string) =>
     (await api.post<License>(`/licenses/${id}/revoke`, { reason })).data,
+  resetLicenseKey: async (id: string) =>
+    (await api.post<{ license: License; plain_license_key: string }>(`/licenses/${id}/reset-key`, {})).data,
   offlineIssue: async (license_id: string, machine_request: string) =>
     (await api.post<{ license_pem: string; activation_id: string }>('/licenses/offline-issue', { license_id, machine_request })).data,
   verifyRehostReceipt: async (id: string, receipt: string) =>
