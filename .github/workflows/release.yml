@@ -1,0 +1,138 @@
+name: Build & Publish Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (e.g. v1.2.0)"
+        required: true
+        type: string
+      release_title:
+        description: "Optional release title (defaults to LicenGuard <tag>)"
+        required: false
+        default: ""
+        type: string
+      include_server_web:
+        description: "Also build & attach Go Server binaries and Web Admin dist zip"
+        required: false
+        default: true
+        type: boolean
+      prerelease:
+        description: "Mark as pre-release"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve release metadata
+        id: meta
+        shell: bash
+        run: |
+          TAG="${{ inputs.tag }}"
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Invalid tag format '$TAG'. Expected semver like v1.2.0"
+            exit 1
+          fi
+          PKG_VER=$(node -p "require('./sdk/unity/com.licenguard.sdk/package.json').version")
+          TITLE="${{ inputs.release_title }}"
+          if [ -z "$TITLE" ]; then
+            TITLE="LicenGuard ${TAG}"
+          fi
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "pkg_ver=${PKG_VER}" >> "$GITHUB_OUTPUT"
+          echo "title=${TITLE}" >> "$GITHUB_OUTPUT"
+
+      - name: Verify Unity UPM .meta files
+        shell: pwsh
+        run: |
+          ./sdk/unity/scripts/ensure-meta.ps1 -Check
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Pack Unity UPM tarball and zip
+        shell: bash
+        run: |
+          mkdir -p release-assets
+          PKG_VER="${{ steps.meta.outputs.pkg_ver }}"
+          npm pack ./sdk/unity/com.licenguard.sdk --pack-destination ./release-assets
+          (cd sdk/unity && zip -rq "../../release-assets/com.licenguard.sdk-${PKG_VER}.zip" com.licenguard.sdk)
+
+      - name: Setup Go
+        if: ${{ inputs.include_server_web }}
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+          cache-dependency-path: server/go.sum
+
+      - name: Test and build Go Server binaries
+        if: ${{ inputs.include_server_web }}
+        shell: bash
+        working-directory: server
+        run: |
+          go test ./...
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o ../release-assets/licenguard-server-linux-amd64 ./cmd/api
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o ../release-assets/licenguard-server-windows-amd64.exe ./cmd/api
+
+      - name: Build Web Admin static bundle
+        if: ${{ inputs.include_server_web }}
+        shell: bash
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
+          PKG_VER="${{ steps.meta.outputs.pkg_ver }}"
+          (cd dist && zip -rq "../../release-assets/licenguard-web-${PKG_VER}.zip" .)
+
+      - name: Generate SHA256SUMS.txt
+        shell: bash
+        working-directory: release-assets
+        run: |
+          sha256sum * > SHA256SUMS.txt
+          ls -lh
+          cat SHA256SUMS.txt
+
+      - name: Ensure git tag exists on remote
+        shell: bash
+        run: |
+          TAG="${{ steps.meta.outputs.tag }}"
+          if ! git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git tag -a "${TAG}" -m "Release ${TAG}"
+            git push origin "${TAG}"
+          fi
+
+      - name: Create or update GitHub Release with assets
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ steps.meta.outputs.tag }}"
+          TITLE="${{ steps.meta.outputs.title }}"
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            echo "Release ${TAG} already exists; uploading/overwriting assets..."
+            gh release upload "${TAG}" release-assets/* --clobber
+          else
+            EXTRA_FLAGS=""
+            if [ "${{ inputs.prerelease }}" = "true" ]; then
+              EXTRA_FLAGS="--prerelease"
+            fi
+            gh release create "${TAG}" release-assets/* \
+              --title "${TITLE}" \
+              --generate-notes \
+              ${EXTRA_FLAGS}
+          fi

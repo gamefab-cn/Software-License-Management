@@ -12,9 +12,9 @@ param(
 $ErrorActionPreference = "Stop"
 
 if (-not $PackageRoot) {
-    $PackageRoot = Join-Path (Split-Path -Parent $MyInvocation.MyCommand.Path) "..\com.licenguard.sdk"
+    $PackageRoot = Join-Path (Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)) "com.licenguard.sdk"
 }
-$PackageRoot = (Resolve-Path $PackageRoot).Path.TrimEnd('\')
+$PackageRoot = (Resolve-Path $PackageRoot).Path.TrimEnd('\', '/')
 
 function Get-StableGuid([string]$relPath) {
     $md5 = [System.Security.Cryptography.MD5]::Create()
@@ -101,7 +101,7 @@ $items = Get-ChildItem -Path $PackageRoot -Recurse -Force |
     Where-Object {
         $_.Extension -ne ".meta" -and
         # Folders/files ending with '~' or starting with '.' are ignored by Unity and must NOT get .meta
-        ($_.FullName.Substring($PackageRoot.Length) -notmatch '(\\\.[^\\]+|~)(\\|$)')
+        ($_.FullName.Substring($PackageRoot.Length) -notmatch '([\\/]\.[^\\/]+|~)([\\/]|$)')
     }
 
 $missing = @()
